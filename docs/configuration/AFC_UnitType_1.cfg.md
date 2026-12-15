@@ -1886,10 +1886,11 @@ arrival_contact_pct: 98
 feed_timeout: 100
 #    Default: 100   Minimum: 1   Maximum: 300
 #    Seconds a single feed may run.
-bowden_overshoot: 100
-#    Default: 100   Minimum: 0
-#    Distance in mm a load may feed past `dist_hub` plus `afc_bowden_length`
-#    before it is called a failure to reach the toolhead.
+debug: False
+#    Default: False
+#    Logs a trace of each chunk of a Snapmaker U1 unload's pull with the
+#    extruder: when the extruder's move runs and every status frame of the
+#    BMCU's pull.
 unload_timeout: 60
 #    Default: 60   Minimum: 1
 #    Seconds a pull-back or an eject may run.
@@ -1915,8 +1916,8 @@ load_to_hub: True
 #    unit.
 feed_retries: 2
 #    Default: 2   Minimum: 0   Maximum: 5
-#    Times a feed that the buffer stopped short of the head sensor is fed
-#    again for the rest of its distance. 0 fails at the first stop.
+#    Times a feed that met resistance short of the head sensor is pulled
+#    back 50 mm and fed again. 0 fails at the first stop.
 prep_pull_distance: 100
 #    Default: 100   Minimum: 10   Maximum: 2000
 #    Distance in mm PREP pulls and pushes to find filament the gears hold.
@@ -1978,9 +1979,10 @@ u1_park_on_unload: False
 ```
 
 On a U1 head, set `tool_stn: 50`, `tool_stn_unload: 120` and `tool_unload_speed: 10` in the `[AFC_extruder]` the
-BMCU feeds. `tool_stn` is measured from the head's filament sensor to the nozzle. An unload pulls the filament out of
-the head with the extruder, up to `tool_stn_unload` at `tool_unload_speed` in steps of `short_move_dis`, until the head
-sensor reads clear; the BMCU pulls out what the extruder could not. The template sets `short_move_dis: 5` for the unit.
+BMCU feeds. `tool_stn` is measured from the head's filament sensor to the nozzle. When the head sensor still reads
+filament after the tip is formed, an unload pulls it out with the extruder and the BMCU together, up to
+`tool_stn_unload` at `tool_unload_speed` (held within 10 to 40 mm/s), until the sensor reads clear. A load feeds until
+the head sensor reads or the buffer meets resistance, up to `afc_bowden_length` plus `dist_hub` and 10 %.
 Before the bite, a load runs AFC's `park_cmd` to move the head over the purge chute when `park` is enabled in
 `AFC.cfg`.
 
